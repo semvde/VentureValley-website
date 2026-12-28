@@ -19,7 +19,15 @@
         <hr>
     </section>
 
-    <section class="grid grid-cols-1 gap-5 md:grid-cols-2 pt-8 pb-14">
+    {{-- Op mobiel staat het detailpaneel boven de lijst, daarom scrollen we er na een klik naartoe --}}
+    <section class="grid grid-cols-1 gap-8 md:grid-cols-2 pt-8 pb-14"
+             x-data="{
+                selected: '{{ today()->toDateString() }}',
+                select(date) {
+                    this.selected = date;
+                    if (window.matchMedia('(max-width: 767px)').matches) this.$refs.details.scrollIntoView();
+                }
+             }">
         <div id="kalender">
             <div class="grid grid-cols-[1fr_auto_1fr] items-center gap-3 pb-5">
                 @if($previousMonth)
@@ -61,15 +69,21 @@
                     @else
                         @php
                             $classes = \Illuminate\Support\Arr::toCssClasses([
-                                'flex flex-col gap-1 rounded-lg p-2 border-2 text-center',
-                                'bg-gray-100 text-gray-400 border-transparent' => $day['date']->isPast() && !$day['date']->isToday(),
-                                'bg-white border-transparent' => !$day['date']->isPast(),
-                                'bg-white border-[--color-primary]' => $day['date']->isToday(),
+                                'flex flex-col items-center gap-1 rounded-lg p-2 border-2 text-center hover:border-[--color-primary]',
+                                'bg-gray-100 text-gray-400' => $day['date']->isPast() && !$day['date']->isToday(),
+                                'bg-white' => !$day['date']->isPast() || $day['date']->isToday(),
+                                'border-[--color-primary]' => $day['date']->isToday(),
+                                'border-transparent' => !$day['date']->isToday(),
                             ]);
+                            $date = $day['date']->toDateString();
                         @endphp
-                        <div class="{{ $classes }}"
-                             style="box-shadow: 0 0 10px 0 rgba(0, 0, 0, 0.1); corner-shape: scoop">
-                            <span class="font-semibold">{{ $day['date']->day }}</span>
+                        <button type="button" class="{{ $classes }}"
+                                aria-label="{{ $day['date']->locale('nl')->translatedFormat('l j F') }}, {{ $day['is_closed'] ? 'gesloten' : "open van {$day['open']} tot {$day['close']} uur" }}"
+                                x-on:click="select('{{ $date }}')"
+                                x-bind:aria-pressed="selected === '{{ $date }}'"
+                                x-bind:class="{ 'border-[--color-primary]': selected === '{{ $date }}', 'border-transparent': selected !== '{{ $date }}' }"
+                                style="box-shadow: 0 0 10px 0 rgba(0, 0, 0, 0.1); corner-shape: scoop">
+                            <span @class(['font-semibold', 'text-[--color-primary]' => $day['date']->isToday()])>{{ $day['date']->day }}</span>
                             @if($day['is_closed'])
                                 <span class="text-red-700 text-xs">Gesloten</span>
                             @else
@@ -77,7 +91,7 @@
                                     {{ $day['open'] }}u – {{ $day['close'] }}u
                                 </span>
                             @endif
-                        </div>
+                        </button>
                     @endif
                 @endforeach
             </div>
@@ -87,36 +101,64 @@
                 @foreach($weeks->flatten(1)->filter() as $day)
                     @php
                         $classes = \Illuminate\Support\Arr::toCssClasses([
-                            'flex justify-between items-center gap-3 rounded-lg px-3 py-2 border-2',
-                            'bg-gray-100 text-gray-400 border-transparent' => $day['date']->isPast() && !$day['date']->isToday(),
-                            'bg-white border-transparent' => !$day['date']->isPast(),
-                            'bg-white border-[--color-primary]' => $day['date']->isToday(),
+                            'flex justify-between items-center gap-3 w-full rounded-lg px-3 py-2 border-2 text-left',
+                            'bg-gray-100 text-gray-400' => $day['date']->isPast() && !$day['date']->isToday(),
+                            'bg-white' => !$day['date']->isPast() || $day['date']->isToday(),
+                            'border-[--color-primary]' => $day['date']->isToday(),
+                            'border-transparent' => !$day['date']->isToday(),
                         ]);
+                        $date = $day['date']->toDateString();
                     @endphp
-                    <li class="{{ $classes }}"
-                        style="box-shadow: 0 0 10px 0 rgba(0, 0, 0, 0.1); corner-shape: scoop">
-                        <span
-                            class="font-semibold">{{ ucfirst($day['date']->locale('nl')->translatedFormat('l j F')) }}</span>
-                        @if($day['is_closed'])
-                            <span class="text-red-700">Gesloten</span>
-                        @else
-                            <span @class(['text-yellow-700 font-semibold' => $day['is_exception']])>
-                                {{ $day['open'] }}u – {{ $day['close'] }}u
-                            </span>
-                        @endif
+                    <li>
+                        <button type="button" class="{{ $classes }}"
+                                x-on:click="select('{{ $date }}')"
+                                x-bind:aria-pressed="selected === '{{ $date }}'"
+                                x-bind:class="{ 'border-[--color-primary]': selected === '{{ $date }}', 'border-transparent': selected !== '{{ $date }}' }"
+                                style="box-shadow: 0 0 10px 0 rgba(0, 0, 0, 0.1); corner-shape: scoop">
+                            <span @class(['font-semibold', 'text-[--color-primary]' => $day['date']->isToday()])>{{ ucfirst($day['date']->locale('nl')->translatedFormat('l j F')) }}</span>
+                            @if($day['is_closed'])
+                                <span class="text-red-700">Gesloten</span>
+                            @else
+                                <span @class(['text-yellow-700 font-semibold' => $day['is_exception']])>
+                                    {{ $day['open'] }}u – {{ $day['close'] }}u
+                                </span>
+                            @endif
+                        </button>
                     </li>
                 @endforeach
             </ul>
         </div>
-        <div class="flex flex-col items-center justify-center text-center">
-            <h3>Kom langs!</h3>
-            <p>VentureValley is dagelijks te bezoeken van {{ config('park.opening_hours.open') }}:00
-                tot {{ config('park.opening_hours.close') }}:00. Uitzonderingen staan in de kalender aangegeven. 's
-                Nachts is VentureValley gesloten. Vaak voeren wij dan onderhoud uit of implementeren we nieuwe updates!
-                Ook zijn er dan vaak geen Teamleden aanwezig om eventuele problemen op te lossen en de goede orde in het
-                park te bewaren.</p>
-            <img src="{{asset('/images/EntranceGates.webp')}}" alt="" class="rounded-lg mt-2.5 md:w-4/5 "
-                 style="corner-shape: squircle">
+
+        <div class="max-md:order-first scroll-mt-5" x-ref="details">
+            <div class="bg-white rounded-lg p-5" aria-live="polite"
+                 style="box-shadow: 0 0 10px 0 rgba(0, 0, 0, 0.1); corner-shape: squircle">
+                @foreach($days as $day)
+                    <div x-show="selected === '{{ $day['date']->toDateString() }}'"
+                         @if(!$day['date']->isToday()) style="display: none" @endif>
+                        <h3>{{ ucfirst($day['date']->locale('nl')->translatedFormat('l j F Y')) }}</h3>
+
+                        @if($day['is_closed'])
+                            <p class="text-lg text-red-700">Gesloten</p>
+                        @else
+                            <p class="text-lg">Geopend van {{ $day['open'] }}:00 tot {{ $day['close'] }}:00</p>
+                            @if($day['is_exception'])
+                                <p class="text-yellow-700">Let op: afwijkende openingstijden!</p>
+                            @endif
+                        @endif
+
+                        @if($day['note'])
+                            <p class="mt-2.5">{{ $day['note'] }}</p>
+                        @endif
+
+                        <hr class="my-5">
+
+                        {{-- Placeholder: toont later de attracties die op deze dag in onderhoud zijn (onderhoudskalender) --}}
+                        <h4 class="text-lg mb-2">Attracties in onderhoud</h4>
+                        <p>Binnenkort zie je hier welke attracties op {{ $day['date']->locale('nl')->translatedFormat('l j F') }}
+                            in onderhoud zijn.</p>
+                    </div>
+                @endforeach
+            </div>
         </div>
     </section>
 </x-default-layout>

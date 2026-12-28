@@ -40,9 +40,15 @@ class HomeController extends Controller
         }
 
         $weeks = $openingHours->forMonth($month->year, $month->month);
+        $days = $weeks->flatten(1)->filter()->values();
+        if (!$month->isSameMonth($firstMonth)) {
+            // Het detailpaneel toont standaard vandaag, ook als er een andere maand open staat.
+            $days->prepend($openingHours->forDate(CarbonImmutable::today()));
+        }
+
         $previousMonth = $month->gt($firstMonth) ? $month->subMonth() : null;
         $nextMonth = $month->lt($lastMonth) ? $month->addMonth() : null;
 
-        return view('openingstijden', compact('month', 'weeks', 'previousMonth', 'nextMonth'));
+        return view('openingstijden', compact('month', 'weeks', 'days', 'previousMonth', 'nextMonth'));
     }
 }
