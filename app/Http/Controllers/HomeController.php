@@ -34,8 +34,9 @@ class HomeController extends Controller
         $lastMonth = $firstMonth->addMonths(config('park.calendar_months_ahead'));
 
         $month = $firstMonth;
-        if (preg_match('/^\d{4}-\d{2}$/', (string) $request->query('maand'))) {
-            $requested = CarbonImmutable::createFromFormat('!Y-m', $request->query('maand'));
+        $requestedMonth = $request->query('maand');
+        if (is_string($requestedMonth) && preg_match('/^\d{4}-\d{2}$/', $requestedMonth)) {
+            $requested = CarbonImmutable::createFromFormat('!Y-m', $requestedMonth);
             $month = $requested->max($firstMonth)->min($lastMonth);
         }
 
