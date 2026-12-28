@@ -6,6 +6,7 @@ use App\Models\Souvenir;
 use Gate;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 class SouvenirController extends Controller
 {
@@ -121,7 +122,7 @@ class SouvenirController extends Controller
             'background_image' => 'nullable|image|mimes:webp',
 
             'shop_items' => 'nullable|array|min:1',
-            'shop_items.*.id' => 'nullable|exists:shop_items',
+            'shop_items.*.id' => ['nullable', Rule::exists('shop_items', 'id')->where('souvenir_id', $souvenir->id)],
             'shop_items.*.name' => 'required_with:shop_items|string|max:100',
             'shop_items.*.description' => 'required_with:shop_items|string|max:255',
             'shop_items.*.price' => 'required_with:shop_items|integer',

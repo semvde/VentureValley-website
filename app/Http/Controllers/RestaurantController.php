@@ -6,6 +6,7 @@ use App\Models\Restaurant;
 use Gate;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 class RestaurantController extends Controller
 {
@@ -121,7 +122,7 @@ class RestaurantController extends Controller
             'background_image' => 'nullable|image|mimes:webp',
 
             'menu_items' => 'nullable|array|min:1',
-            'menu_items.*.id' => 'nullable|exists:menu_items',
+            'menu_items.*.id' => ['nullable', Rule::exists('menu_items', 'id')->where('restaurant_id', $restaurant->id)],
             'menu_items.*.name' => 'required_with:menu_items|string|max:100',
             'menu_items.*.description' => 'required_with:menu_items|string|max:255',
             'menu_items.*.price' => 'required_with:menu_items|integer',

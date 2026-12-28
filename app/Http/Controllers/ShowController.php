@@ -6,6 +6,7 @@ use App\Models\Show;
 use Gate;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 
 class ShowController extends Controller
 {
@@ -120,7 +121,7 @@ class ShowController extends Controller
             'background_image' => 'nullable|image|mimes:webp',
 
             'show_times' => 'required|array|min:1',
-            'show_times.*.id' => 'nullable|exists:show_times,id',
+            'show_times.*.id' => ['nullable', Rule::exists('show_times', 'id')->where('show_id', $show->id)],
             'show_times.*.start_time' => 'required',
             'show_times.*.end_time' => 'required',
             'show_times.*.edition' => 'required|string|max:100',
