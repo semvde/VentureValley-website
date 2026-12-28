@@ -1,6 +1,6 @@
 <x-default-layout title="{{ $restaurant->name }} • VentureValley">
     @push('head')
-        <meta name="description" content="{{ $restaurants->description }}">
+        <meta name="description" content="{{ $restaurant->description }}">
     @endpush
 
     <x-slot name="header">
