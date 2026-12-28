@@ -2,6 +2,7 @@
 
 use App\Models\User;
 use Illuminate\Auth\Notifications\ResetPassword;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Notification;
 
 test('reset password link screen can be rendered', function () {
@@ -47,8 +48,8 @@ test('password can be reset with valid token', function () {
         $response = $this->post('/reset-password', [
             'token' => $notification->token,
             'email' => $user->email,
-            'password' => 'password',
-            'password_confirmation' => 'password',
+            'password' => 'new-password',
+            'password_confirmation' => 'new-password',
         ]);
 
         $response
@@ -57,4 +58,28 @@ test('password can be reset with valid token', function () {
 
         return true;
     });
+
+    expect(Hash::check('new-password', $user->fresh()->password))->toBeTrue();
+});
+
+test('password can not be reset with an invalid token', function () {
+    $user = User::factory()->create();
+
+    $this->post('/reset-password', [
+        'token' => 'invalid-token',
+        'email' => $user->email,
+        'password' => 'new-password',
+        'password_confirmation' => 'new-password',
+    ])->assertSessionHasErrors('email');
+
+    expect(Hash::check('password', $user->fresh()->password))->toBeTrue();
+});
+
+test('no reset link is sent to an unknown email address', function () {
+    Notification::fake();
+
+    $this->post('/forgot-password', ['email' => 'onbekend@example.com'])
+        ->assertSessionHasErrors('email');
+
+    Notification::assertNothingSent();
 });

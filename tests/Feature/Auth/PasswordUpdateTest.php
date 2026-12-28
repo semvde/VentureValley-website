@@ -37,4 +37,6 @@ test('correct password must be provided to update password', function () {
     $response
         ->assertSessionHasErrorsIn('updatePassword', 'current_password')
         ->assertRedirect('/profile');
+
+    $this->assertTrue(Hash::check('password', $user->refresh()->password));
 });
