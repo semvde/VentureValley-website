@@ -84,7 +84,8 @@ class SouvenirController extends Controller
     {
         if (!$souvenir->public && Gate::denies('admin')) abort(404);
 
-        $souvenirs = Souvenir::where('id', '!=', $souvenir->id)
+        $souvenirs = Souvenir::where('public', 1)
+            ->where('id', '!=', $souvenir->id)
             ->inRandomOrder()
             ->take(3)
             ->get();

@@ -83,7 +83,8 @@ class ShowController extends Controller
     {
         if (!$show->public && Gate::denies('admin')) abort(404);
 
-        $shows = Show::where('id', '!=', $show->id)
+        $shows = Show::where('public', 1)
+            ->where('id', '!=', $show->id)
             ->inRandomOrder()
             ->take(3)
             ->get();

@@ -84,7 +84,8 @@ class RestaurantController extends Controller
     {
         if (!$restaurant->public && Gate::denies('admin')) abort(404);
 
-        $restaurants = Restaurant::where('id', '!=', $restaurant->id)
+        $restaurants = Restaurant::where('public', 1)
+            ->where('id', '!=', $restaurant->id)
             ->inRandomOrder()
             ->take(3)
             ->get();

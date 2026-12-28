@@ -79,7 +79,8 @@ class RideController extends Controller
     {
         if (!$ride->public && Gate::denies('admin')) abort(404);
 
-        $rides = Ride::where('id', '!=', $ride->id)
+        $rides = Ride::where('public', 1)
+            ->where('id', '!=', $ride->id)
             ->inRandomOrder()
             ->take(3)
             ->get();
