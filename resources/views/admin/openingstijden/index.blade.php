@@ -35,7 +35,7 @@
             <tr>
                 <th class="p-3">Datum</th>
                 <th class="p-3">Openingstijden</th>
-                <th class="max-sm:hidden p-3">Interne notitie</th>
+                <th class="max-sm:hidden p-3">Notitie</th>
                 <th class="p-3"></th>
             </tr>
             </thead>

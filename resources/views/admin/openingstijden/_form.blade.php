@@ -64,10 +64,10 @@
 </div>
 
 <div class="flex flex-col">
-    <label for="note">Interne notitie (optioneel)</label>
+    <label for="note">Notitie (optioneel)</label>
     <input type="text" name="note" id="note" maxlength="100" class="input"
            value="{{ old('note', $exception?->note) }}"
-           placeholder="Bijvoorbeeld: Onderhoud. Alleen zichtbaar in het dashboard">
+           placeholder="Bijvoorbeeld: Halloween-evenement. Dit is zichtbaar op de openingstijdenpagina">
     @error('note')
     <span class="text-red-700">{{ $message }}</span>
     @enderror
