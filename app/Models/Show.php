@@ -2,12 +2,16 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Storage;
 
 class Show extends Model
 {
+    /** @use HasFactory<\Database\Factories\ShowFactory> */
+    use HasFactory;
+
     protected $fillable = ['name', 'type', 'subtitle', 'tagline', 'description',
         'list_image', 'background_image',
         'public', 'slug'];

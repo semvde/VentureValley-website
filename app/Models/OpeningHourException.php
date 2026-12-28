@@ -4,11 +4,15 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Casts\Attribute;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 
 class OpeningHourException extends Model
 {
+    /** @use HasFactory<\Database\Factories\OpeningHourExceptionFactory> */
+    use HasFactory;
+
     protected $fillable = ['date', 'is_closed', 'open_hour', 'close_hour', 'note'];
 
     protected function casts(): array

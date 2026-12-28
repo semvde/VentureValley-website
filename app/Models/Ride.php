@@ -2,11 +2,15 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Storage;
 
 class Ride extends Model
 {
+    /** @use HasFactory<\Database\Factories\RideFactory> */
+    use HasFactory;
+
     protected $fillable = ['name', 'type', 'subtitle', 'tagline', 'description',
         'list_image', 'background_image',
         'stat_speed', 'stat_length', 'stat_height', 'stat_duration', 'stat_capacity',
