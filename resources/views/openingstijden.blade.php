@@ -19,13 +19,13 @@
         <hr>
     </section>
 
-    {{-- Op mobiel staat het detailpaneel boven de lijst, daarom scrollen we er na een klik naartoe --}}
-    <section class="grid grid-cols-1 gap-8 md:grid-cols-2 pt-8 pb-14"
+    {{-- Op mobiel en tablet staat het detailpaneel boven de kalender, daarom scrollen we er na een klik naartoe --}}
+    <section class="grid grid-cols-1 gap-8 lg:grid-cols-2 pt-8 pb-14"
              x-data="{
                 selected: '{{ today()->toDateString() }}',
                 select(date) {
                     this.selected = date;
-                    if (window.matchMedia('(max-width: 767px)').matches) this.$refs.details.scrollIntoView();
+                    if (window.matchMedia('(max-width: 1023px)').matches) this.$refs.details.scrollIntoView();
                 }
              }">
         <div id="kalender">
@@ -69,7 +69,7 @@
                     @else
                         @php
                             $classes = \Illuminate\Support\Arr::toCssClasses([
-                                'flex flex-col items-center gap-1 rounded-lg p-2 border-2 text-center hover:border-[--color-primary]',
+                                'flex flex-col items-center gap-1 rounded-lg px-0.5 py-2 border-2 text-center hover:border-[--color-primary]',
                                 'bg-gray-100 text-gray-400' => $day['date']->isPast() && !$day['date']->isToday(),
                                 'bg-white' => !$day['date']->isPast() || $day['date']->isToday(),
                                 'border-[--color-primary]' => $day['date']->isToday(),
@@ -85,9 +85,9 @@
                                 style="box-shadow: 0 0 10px 0 rgba(0, 0, 0, 0.1); corner-shape: scoop">
                             <span @class(['font-semibold', 'text-[--color-primary]' => $day['date']->isToday()])>{{ $day['date']->day }}</span>
                             @if($day['is_closed'])
-                                <span class="text-red-700 text-xs">Gesloten</span>
+                                <span class="text-red-700 text-xs lg:max-xl:text-[10px]">Gesloten</span>
                             @else
-                                <span @class(['text-xs', 'text-yellow-700 font-semibold' => $day['is_exception']])>
+                                <span @class(['text-xs lg:max-xl:text-[10px] whitespace-nowrap', 'text-yellow-700 font-semibold' => $day['is_exception']])>
                                     {{ $day['open'] }}u – {{ $day['close'] }}u
                                 </span>
                             @endif
@@ -129,7 +129,7 @@
             </ul>
         </div>
 
-        <div class="max-md:order-first scroll-mt-5" x-ref="details">
+        <div class="max-lg:order-first scroll-mt-5" x-ref="details">
             <div class="bg-white rounded-lg p-5" aria-live="polite"
                  style="box-shadow: 0 0 10px 0 rgba(0, 0, 0, 0.1); corner-shape: squircle">
                 @foreach($days as $day)
