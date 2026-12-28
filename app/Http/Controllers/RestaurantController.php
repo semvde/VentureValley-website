@@ -141,7 +141,7 @@ class RestaurantController extends Controller
         $existingIds = $restaurant->menuItems->pluck('id')->toArray();
         $submittedIds = [];
 
-        foreach ($validated['menu_items'] as $itemData) {
+        foreach ($validated['menu_items'] ?? [] as $itemData) {
             if (isset($itemData['id'])) {
                 $menuItem = $restaurant->menuItems()->find($itemData['id']);
                 $menuItem->update($itemData);

@@ -141,7 +141,7 @@ class SouvenirController extends Controller
         $existingIds = $souvenir->shopItems()->pluck('id')->toArray();
         $submittedIds = [];
 
-        foreach ($validated['shop_items'] as $itemData) {
+        foreach ($validated['shop_items'] ?? [] as $itemData) {
             if (isset($itemData['id'])) {
                 $shopItem = $souvenir->shopItems()->find($itemData['id']);
                 $shopItem->update($itemData);
