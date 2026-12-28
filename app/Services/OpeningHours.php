@@ -50,6 +50,7 @@ class OpeningHours
                 'is_closed' => false,
                 'open' => config('park.opening_hours.open'),
                 'close' => config('park.opening_hours.close'),
+                'note' => null,
                 'is_exception' => false,
             ];
         }
@@ -59,6 +60,7 @@ class OpeningHours
             'is_closed' => $exception->is_closed,
             'open' => $exception->is_closed ? null : $exception->open_hour,
             'close' => $exception->is_closed ? null : $exception->close_hour,
+            'note' => $exception->note,
             'is_exception' => true,
         ];
     }
