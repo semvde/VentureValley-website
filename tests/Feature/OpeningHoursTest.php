@@ -1,20 +1,11 @@
 <?php
 
 use App\Models\OpeningHourException;
-use App\Models\User;
 use Illuminate\Support\Carbon;
 
 beforeEach(function () {
     Carbon::setTestNow('2026-10-05 12:00:00');
 });
-
-function admin(): User
-{
-    $user = User::factory()->create();
-    $user->forceFill(['role' => 'admin'])->save();
-
-    return $user;
-}
 
 test('calendar shows default opening hours for the current month', function () {
     $this->get('/openingstijden')
