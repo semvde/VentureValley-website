@@ -25,13 +25,29 @@ test('calendar shows default opening hours for the current month', function () {
 
 test('calendar shows exceptions', function () {
     OpeningHourException::create(['date' => '2026-10-10', 'open_hour' => 7, 'close_hour' => 20]);
-    OpeningHourException::create(['date' => '2026-10-11', 'is_closed' => true, 'note' => 'Interne testnotitie']);
+    OpeningHourException::create(['date' => '2026-10-11', 'is_closed' => true, 'note' => 'Testnotitie']);
 
     $this->get('/openingstijden')
         ->assertOk()
         ->assertSee('7u – 20u')
         ->assertSee('Gesloten')
-        ->assertDontSee('Interne testnotitie');
+        ->assertSee('Testnotitie');
+});
+
+test('details panel shows today by default, also when viewing another month', function () {
+    OpeningHourException::create(['date' => '2026-10-05', 'open_hour' => 9, 'close_hour' => 18, 'note' => 'Notitie van vandaag']);
+
+    foreach (['/openingstijden', '/openingstijden?maand=2026-11'] as $url) {
+        $response = $this->get($url)
+            ->assertOk()
+            ->assertSee("selected: '2026-10-05'", false)
+            ->assertSee('Maandag 5 oktober 2026')
+            ->assertSee('Geopend van 9:00 tot 18:00')
+            ->assertSee('Notitie van vandaag')
+            ->assertSee('welke attracties op maandag 5 oktober');
+
+        expect(substr_count($response->getContent(), 'Maandag 5 oktober 2026'))->toBe(1);
+    }
 });
 
 test('calendar month is limited to the current month and three months ahead', function () {
