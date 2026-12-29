@@ -87,46 +87,13 @@
                         toevoegen!</p>
                 </div>
                 <div class="flex flex-col gap-3" id="show-times">
-                    <div class="flex gap-3 relative bg-gray-100 border rounded p-3 show-time-row"
-                         style="corner-shape: squircle">
-                        <div class="flex flex-col flex-1">
-                            <label for="show_times.0.start_time">Starttijd</label>
-                            <input type="time" name="show_times[0][start_time]" id="show_times.0.start_time"
-                                   value="{{ old('show_times.0.start_time') }}" required
-                                   class="input">
-                            @error('show_times.0.start_time')
-                            <span class="text-red-700">{{ $message }}</span>
-                            @enderror
-                        </div>
-                        <div class="flex flex-col flex-1">
-                            <label for="show_times.0.end_time">Eindtijd</label>
-                            <input type="time" name="show_times[0][end_time]" id="show_times.0.end_time"
-                                   value="{{ old('show_times.0.end_time') }}" required
-                                   class="input">
-                            @error('show_times.0.end_time')
-                            <span class="text-red-700">{{ $message }}</span>
-                            @enderror
-                        </div>
-                        <div class="flex flex-col flex-1">
-                            <label for="show_times.0.edition">Editie</label>
-                            <input type="text" name="show_times[0][edition]" id="show_times.0.edition"
-                                   value="{{ old('show_times.0.edition') }}" required
-                                   class="input">
-                            @error('show_times.0.edition')
-                            <span class="text-red-700">{{ $message }}</span>
-                            @enderror
-                        </div>
-                        <div class="flex flex-col flex-1">
-                            <label for="show_times.0.location">Locatie</label>
-                            <input type="text" name="show_times[0][location]" id="show_times.0.location"
-                                   value="{{ old('show_times.0.location') }}" required
-                                   class="input">
-                            @error('show_times.0.location')
-                            <span class="text-red-700">{{ $message }}</span>
-                            @enderror
-                        </div>
-                    </div>
+                    @foreach(old('show_times', [[]]) as $i => $time)
+                        @include('admin.shows._show-time-row')
+                    @endforeach
                 </div>
+                <template id="show-time-template">
+                    @include('admin.shows._show-time-row', ['i' => '__INDEX__', 'time' => []])
+                </template>
                 <x-button arrow="none" type="button" class="w-fit" id="show-times-add">
                     <i class="fa-solid fa-plus"></i> Nog een showtijd toevoegen
                 </x-button>

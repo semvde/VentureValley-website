@@ -97,58 +97,12 @@
                 </div>
                 <div class="flex flex-col gap-3" id="show-times">
                     @foreach(old('show_times', $show->showTimes->toArray()) as $i => $time)
-                        <div class="flex gap-3 relative bg-gray-100 border rounded p-3 show-time-row"
-                             style="corner-shape: squircle">
-
-                            <input type="hidden" name="show_times[{{ $i }}][id]"
-                                   value="{{ $time['id'] ?? null }}">
-
-                            <div class="flex flex-col flex-1">
-                                <label for="show_times.{{ $i }}.start_time">Starttijd</label>
-                                <input type="time"
-                                       name="show_times[{{ $i }}][start_time]"
-                                       id="show_times.{{ $i }}.start_time"
-                                       value="{{ old("show_times.$i.start_time", $time['start_time'] ?? '') }}"
-                                       required
-                                       class="input">
-                            </div>
-
-                            <div class="flex flex-col flex-1">
-                                <label for="show_times.{{ $i }}.end_time">Eindtijd</label>
-                                <input type="time"
-                                       name="show_times[{{ $i }}][end_time]"
-                                       id="show_times.{{ $i }}.end_time"
-                                       value="{{ old("show_times.$i.end_time", $time['end_time'] ?? '') }}"
-                                       required
-                                       class="input">
-                            </div>
-
-                            <div class="flex flex-col flex-1">
-                                <label for="show_times.{{ $i }}.edition">Editie</label>
-                                <input type="text"
-                                       name="show_times[{{ $i }}][edition]"
-                                       id="show_times.{{ $i }}.edition"
-                                       value="{{ old("show_times.$i.edition", $time['edition'] ?? '') }}"
-                                       required
-                                       class="input">
-                            </div>
-
-                            <div class="flex flex-col flex-1">
-                                <label for="show_times.{{ $i }}.location">Locatie</label>
-                                <input type="text"
-                                       name="show_times[{{ $i }}][location]"
-                                       id="show_times.{{ $i }}.location"
-                                       value="{{ old("show_times.$i.location", $time['location'] ?? '') }}"
-                                       required
-                                       class="input">
-                            </div>
-
-                            <button type="button" class="absolute top-0 right-0 p-1 show-time-remove">
-                                <i class="fa-solid fa-xmark"></i>
-                            </button>
-                        </div>
+                        @include('admin.shows._show-time-row')
                     @endforeach
                 </div>
+                <template id="show-time-template">
+                    @include('admin.shows._show-time-row', ['i' => '__INDEX__', 'time' => []])
+                </template>
                 <x-button arrow="none" type="button" class="w-fit" id="show-times-add">
                     <i class="fa-solid fa-plus"></i> Nog een showtijd toevoegen
                 </x-button>

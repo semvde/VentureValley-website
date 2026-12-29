@@ -3,12 +3,14 @@ window.addEventListener('DOMContentLoaded', init);
 let rowIndex;
 let addButton;
 let timesContainer;
+let rowTemplate;
 
 function init() {
     addButton = document.querySelector('#show-times-add');
     timesContainer = document.querySelector('#show-times');
+    rowTemplate = document.querySelector('#show-time-template');
 
-    rowIndex = timesContainer.querySelectorAll('.show-time-row').length;
+    rowIndex = getNextRowIndex();
 
     addButton.addEventListener('click', () => {
         const row = createTimeRow();
@@ -29,36 +31,17 @@ function init() {
     })
 }
 
+// Na een validatiefout kunnen er gaten in de nummering zitten, dus tel verder vanaf het hoogste nummer
+function getNextRowIndex() {
+    const indexes = [...timesContainer.querySelectorAll('input[name$="[start_time]"]')]
+        .map(input => Number(input.name.match(/\[(\d+)]/)[1]));
+
+    return Math.max(-1, ...indexes) + 1;
+}
+
 function createTimeRow() {
-    const row = document.createElement('div');
-    row.className = 'flex gap-3 relative bg-gray-100 border rounded p-3 show-time-row'
-    row.style = 'corner-shape: squircle';
+    const wrapper = document.createElement('div');
+    wrapper.innerHTML = rowTemplate.innerHTML.replaceAll('__INDEX__', rowIndex);
 
-    row.innerHTML = `
-        <div class="flex flex-col flex-1">
-            <label for="show_times.${rowIndex}.start_time">Starttijd</label>
-            <input type="time" name="show_times[${rowIndex}][start_time]" id="show_times.${rowIndex}.start_time"
-                   required class="input">
-        </div>
-        <div class="flex flex-col flex-1">
-            <label for="show_times.${rowIndex}.end_time">Eindtijd</label>
-            <input type="time" name="show_times[${rowIndex}][end_time]" id="show_times.${rowIndex}.end_time"
-                   required class="input">
-        </div>
-        <div class="flex flex-col flex-1">
-            <label for="show_times.${rowIndex}.edition">Editie</label>
-            <input type="text" name="show_times[${rowIndex}][edition]" id="show_times.${rowIndex}.edition"
-                   required class="input">
-        </div>
-        <div class="flex flex-col flex-1">
-            <label for="show_times.${rowIndex}.location">Locatie</label>
-            <input type="text" name="show_times[${rowIndex}][location]" id="show_times.${rowIndex}.location"
-                   required class="input">
-        </div>
-        <button type="button" class="absolute top-0 right-0 p-1 show-time-remove">
-            <i class="fa-solid fa-xmark"></i>
-        </button>
-    `;
-
-    return row;
+    return wrapper.firstElementChild;
 }
