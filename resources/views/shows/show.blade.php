@@ -27,9 +27,10 @@
              style="box-shadow: 0 0 10px 0 rgba(0, 0, 0, 0.25); corner-shape: squircle">
             @foreach($show->showTimes as $i => $showTime)
                 <div class="flex gap-5 justify-between items-center max-sm:justify-center">
-                    <div class="flex gap-3 items-center">
+                    <div class="flex gap-x-3 items-center max-sm:flex-wrap max-sm:justify-center">
                         <i class="text-3xl text-[--color-primary] max-sm:hidden fa-solid fa-masks-theater"></i>
-                        <b class="font-mono">{{ $showTime->start_time }} - {{ $showTime->end_time }}</b>
+                        <span class="font-semibold">{{ $showTime->days_label }}</span>
+                        <b class="font-mono whitespace-nowrap">{{ $showTime->start_time }} - {{ $showTime->end_time }}</b>
                         <span>{{ $showTime->edition }}</span>
                     </div>
                     <div class="flex gap-3 items-center max-sm:hidden">

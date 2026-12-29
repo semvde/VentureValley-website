@@ -17,14 +17,25 @@ test('overview only shows public shows', function () {
 
 test('detail page shows the show and its show times', function () {
     $show = Show::factory()->create(['subtitle' => 'Een subtitel', 'tagline' => 'Een tagline', 'description' => 'Een beschrijving']);
-    ShowTime::factory()->for($show)->create(['start_time' => '20:15', 'end_time' => '20:45', 'edition' => 'Avondshow', 'location' => 'Het Meer']);
+    ShowTime::factory()->for($show)->create(['days' => [5, 6], 'start_time' => '20:15', 'end_time' => '20:45', 'edition' => 'Avondshow', 'location' => 'Het Meer']);
 
     $this->get("/parkshows/{$show->slug}")
         ->assertOk()
         ->assertSee([$show->name, 'Een subtitel', 'Een tagline', 'Een beschrijving'])
-        ->assertSee(['20:15 - 20:45', 'Avondshow', 'Het Meer'])
+        ->assertSee(['Vr, za', '20:15 - 20:45', 'Avondshow', 'Het Meer'])
         ->assertDontSee('verborgen');
 });
+
+test('days of a show time are summarised', function (array $days, string $label) {
+    expect(ShowTime::factory()->create(['days' => $days])->fresh()->days_label)->toBe($label);
+})->with([
+    'every day' => [[1, 2, 3, 4, 5, 6, 7], 'Elke dag'],
+    'single day' => [[3], 'Wo'],
+    'range' => [[1, 2, 3, 4, 5], 'Ma t/m vr'],
+    'separate days' => [[1, 3, 5], 'Ma, wo, vr'],
+    'two consecutive days' => [[6, 7], 'Za, zo'],
+    'mix in random order' => [[5, 1, 4, 3, 3], 'Ma, wo t/m vr'],
+]);
 
 test('hidden shows cannot be found by visitors', function () {
     $show = Show::factory()->hidden()->create();
