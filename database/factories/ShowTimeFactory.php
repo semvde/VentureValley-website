@@ -17,6 +17,7 @@ class ShowTimeFactory extends Factory
     {
         return [
             'show_id' => Show::factory(),
+            'days' => [1, 2, 3, 4, 5, 6, 7],
             'start_time' => '14:00',
             'end_time' => '14:30',
             'edition' => fake()->words(2, true),

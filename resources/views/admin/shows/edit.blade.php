@@ -93,7 +93,7 @@
                 <div>
                     <h2 class="text-xl mb-0">Showtijden</h2>
                     <p class="text-gray-400 text-sm italic">Een show heeft minimaal één showtijd nodig! Je kunt er meer
-                        toevoegen!</p>
+                        toevoegen! Kies per showtijd op welke dagen deze geldt.</p>
                 </div>
                 <div class="flex flex-col gap-3" id="show-times">
                     @foreach(old('show_times', $show->showTimes->toArray()) as $i => $time)
@@ -101,7 +101,7 @@
                     @endforeach
                 </div>
                 <template id="show-time-template">
-                    @include('admin.shows._show-time-row', ['i' => '__INDEX__', 'time' => []])
+                    @include('admin.shows._show-time-row', ['i' => '__INDEX__', 'time' => ['days' => array_keys(\App\Models\ShowTime::DAYS)]])
                 </template>
                 <x-button arrow="none" type="button" class="w-fit" id="show-times-add">
                     <i class="fa-solid fa-plus"></i> Nog een showtijd toevoegen

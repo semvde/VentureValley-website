@@ -11,11 +11,19 @@ function init() {
     rowTemplate = document.querySelector('#show-time-template');
 
     rowIndex = getNextRowIndex();
+    timesContainer.querySelectorAll('.show-time-row').forEach(validateDays);
 
     addButton.addEventListener('click', () => {
         const row = createTimeRow();
         timesContainer.appendChild(row);
+        validateDays(row);
         rowIndex++;
+    })
+
+    timesContainer.addEventListener('change', (e) => {
+        if (e.target.closest('.show-time-days')) {
+            validateDays(e.target.closest('.show-time-row'));
+        }
     })
 
     timesContainer.addEventListener('click', (e) => {
@@ -37,6 +45,14 @@ function getNextRowIndex() {
         .map(input => Number(input.name.match(/\[(\d+)]/)[1]));
 
     return Math.max(-1, ...indexes) + 1;
+}
+
+// Een groep checkboxes kan niet 'required' zijn, dus controleer zelf of er minimaal één dag is gekozen
+function validateDays(row) {
+    const checkboxes = [...row.querySelectorAll('.show-time-days input')];
+    const isValid = checkboxes.some(checkbox => checkbox.checked);
+
+    checkboxes[0].setCustomValidity(isValid ? '' : 'Kies minimaal één dag.');
 }
 
 function createTimeRow() {

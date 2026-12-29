@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Show;
+use App\Models\ShowTime;
 use Gate;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -10,6 +11,10 @@ use Illuminate\Validation\Rule;
 
 class ShowController extends Controller
 {
+    private const VALIDATION_MESSAGES = [
+        'show_times.*.days.required' => 'Kies minimaal één dag.',
+    ];
+
     /**
      * Display a listing of the resource.
      */
@@ -44,13 +49,15 @@ class ShowController extends Controller
             'background_image' => 'required|image|mimes:webp',
 
             'show_times' => 'required|array|min:1',
+            'show_times.*.days' => 'required|array',
+            'show_times.*.days.*' => ['required', Rule::in(array_keys(ShowTime::DAYS))],
             'show_times.*.start_time' => 'required',
             'show_times.*.end_time' => 'required',
             'show_times.*.edition' => 'required|string|max:100',
             'show_times.*.location' => 'required|string|max:100',
 
             'public' => 'boolean'
-        ]);
+        ], self::VALIDATION_MESSAGES);
 
         $validated['list_image'] = $request->file('list_image')->store('shows', 'public');
         $validated['background_image'] = $request->file('background_image')->store('shows', 'public');
@@ -122,13 +129,15 @@ class ShowController extends Controller
 
             'show_times' => 'required|array|min:1',
             'show_times.*.id' => ['nullable', Rule::exists('show_times', 'id')->where('show_id', $show->id)],
+            'show_times.*.days' => 'required|array',
+            'show_times.*.days.*' => ['required', Rule::in(array_keys(ShowTime::DAYS))],
             'show_times.*.start_time' => 'required',
             'show_times.*.end_time' => 'required',
             'show_times.*.edition' => 'required|string|max:100',
             'show_times.*.location' => 'required|string|max:100',
 
             'public' => 'boolean'
-        ]);
+        ], self::VALIDATION_MESSAGES);
 
         if ($request->hasFile('list_image')) {
             $validated['list_image'] = $request->file('list_image')->store('shows', 'public');

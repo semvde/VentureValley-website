@@ -16,7 +16,7 @@ beforeEach(function () {
 function showTimesData(): array
 {
     return ['show_times' => [
-        ['start_time' => '14:00', 'end_time' => '14:30', 'edition' => 'Middagshow', 'location' => 'Theater'],
+        ['days' => ['1', '3'], 'start_time' => '14:00', 'end_time' => '14:30', 'edition' => 'Middagshow', 'location' => 'Theater'],
     ]];
 }
 
@@ -105,7 +105,9 @@ test('creating a show validates the input', function (array $overrides, string $
     'list image that is not webp' => [fn () => ['list_image' => UploadedFile::fake()->image('lijst.png', 600, 800)], 'list_image'],
     'background image that is not webp' => [fn () => ['background_image' => UploadedFile::fake()->image('header.png')], 'background_image'],
     'no show times' => [['show_times' => []], 'show_times'],
-    'show time without location' => [['show_times' => [['start_time' => '14:00', 'end_time' => '14:30', 'edition' => 'Middagshow']]], 'show_times.0.location'],
+    'show time without location' => [['show_times' => [['days' => ['1', '3'], 'start_time' => '14:00', 'end_time' => '14:30', 'edition' => 'Middagshow']]], 'show_times.0.location'],
+    'show time without days' => [['show_times' => [['start_time' => '14:00', 'end_time' => '14:30', 'edition' => 'Middagshow', 'location' => 'Theater']]], 'show_times.0.days'],
+    'show time with an unknown day' => [['show_times' => [['days' => ['8'], 'start_time' => '14:00', 'end_time' => '14:30', 'edition' => 'Middagshow', 'location' => 'Theater']]], 'show_times.0.days.0'],
 ]);
 
 test('admin can update a show without changing its images or slug', function () {
@@ -146,12 +148,13 @@ test('replaced images are removed from storage', function () {
 test('admin can create a show with show times', function () {
     $this->actingAs(admin())
         ->post('/admin/parkshows', contentFormData(['show_times' => [
-            ['start_time' => '14:00', 'end_time' => '14:30', 'edition' => 'Eerste', 'location' => 'Theater'],
-            ['start_time' => '16:00', 'end_time' => '16:30', 'edition' => 'Tweede', 'location' => 'Theater'],
+            ['days' => ['1', '3'], 'start_time' => '14:00', 'end_time' => '14:30', 'edition' => 'Eerste', 'location' => 'Theater'],
+            ['days' => ['1', '3'], 'start_time' => '16:00', 'end_time' => '16:30', 'edition' => 'Tweede', 'location' => 'Theater'],
         ]]))
         ->assertSessionHasNoErrors();
 
-    expect(Show::sole()->showTimes->pluck('edition')->all())->toBe(['Eerste', 'Tweede']);
+    expect(Show::sole()->showTimes->pluck('edition')->all())->toBe(['Eerste', 'Tweede'])
+        ->and(Show::sole()->showTimes->pluck('days')->all())->toBe([[1, 3], [1, 3]]);
 });
 
 test('updating a show adds, changes and removes show times', function () {
@@ -162,15 +165,28 @@ test('updating a show adds, changes and removes show times', function () {
 
     $this->actingAs(admin())
         ->put("/admin/parkshows/{$show->slug}", contentUpdateData(['show_times' => [
-            ['id' => $kept->id, 'start_time' => '14:00', 'end_time' => '14:30', 'edition' => 'Eerste', 'location' => 'Theater'],
-            ['start_time' => '16:00', 'end_time' => '16:30', 'edition' => 'Tweede', 'location' => 'Theater'],
+            ['id' => $kept->id, 'days' => ['6', '7'], 'start_time' => '14:00', 'end_time' => '14:30', 'edition' => 'Eerste', 'location' => 'Theater'],
+            ['days' => ['1', '3'], 'start_time' => '16:00', 'end_time' => '16:30', 'edition' => 'Tweede', 'location' => 'Theater'],
         ]]))
         ->assertSessionHasNoErrors();
 
     expect($show->showTimes()->orderBy('id')->pluck('edition')->all())->toBe(['Eerste', 'Tweede'])
-        ->and($kept->fresh()->edition)->toBe('Eerste');
+        ->and($kept->fresh()->edition)->toBe('Eerste')
+        ->and($kept->fresh()->days)->toBe([6, 7]);
     $this->assertModelMissing($removed);
     $this->assertModelExists($other);
+});
+
+test('submitted show times are kept after a validation error', function () {
+    $this->actingAs(admin())
+        ->from('/admin/parkshows/create')
+        ->followingRedirects()
+        ->post('/admin/parkshows', [...contentUpdateData(), 'show_times' => [
+            ['start_time' => '14:00', 'end_time' => '14:30', 'edition' => 'Eerste', 'location' => 'Theater'],
+            ['days' => ['2'], 'start_time' => '16:00', 'end_time' => '16:30', 'edition' => 'Tweede', 'location' => 'Theater'],
+        ]])
+        ->assertOk()
+        ->assertSee(['Kies minimaal één dag.', 'Eerste', 'Tweede']);
 });
 
 test('show times of another show cannot be changed', function () {
@@ -179,7 +195,7 @@ test('show times of another show cannot be changed', function () {
 
     $this->actingAs(admin())
         ->put("/admin/parkshows/{$show->slug}", contentUpdateData(['name' => 'Nieuwe Naam', 'show_times' => [
-            ['id' => $other->id, 'start_time' => '14:00', 'end_time' => '14:30', 'edition' => 'Middagshow', 'location' => 'Theater'],
+            ['id' => $other->id, 'days' => ['1'], 'start_time' => '14:00', 'end_time' => '14:30', 'edition' => 'Middagshow', 'location' => 'Theater'],
         ]]))
         ->assertSessionHasErrors('show_times.0.id');
 
